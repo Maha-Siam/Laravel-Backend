@@ -115,7 +115,7 @@ class ProjectApiTest extends TestCase
         $this->getJson('/api/admin/recipes')->assertUnauthorized();
 
         $login = $this->postJson('/api/login', [
-            'email' => 'admin@example.test',
+            'email' => '  ADMIN@EXAMPLE.TEST  ',
             'password' => 'secret-password',
         ])->assertOk()
             ->assertJsonPath('user.role', 'admin');
@@ -126,6 +126,10 @@ class ProjectApiTest extends TestCase
             ->getJson('/api/me')
             ->assertOk()
             ->assertJsonPath('email', 'admin@example.test');
+
+        $this->withToken($token)
+            ->postJson('/api/logout')
+            ->assertOk();
     }
 
     public function test_recipe_admin_crud_requires_authentication_and_archives_on_delete(): void

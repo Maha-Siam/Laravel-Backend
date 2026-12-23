@@ -15,7 +15,9 @@ class EnsureContentManager
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! in_array($request->user()->role, ['admin', 'editor'], true)) {
+        $user = $request->user();
+
+        if (! $user || ! $user->canManageContent()) {
             return response()->json(['message' => 'غير مصرح لك بإدارة المحتوى.'], 403);
         }
 

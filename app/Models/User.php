@@ -49,6 +49,21 @@ class User extends Authenticatable
         ];
     }
 
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isEditor(): bool
+    {
+        return $this->role === 'editor';
+    }
+
+    public function canManageContent(): bool
+    {
+        return $this->isAdmin() || $this->isEditor();
+    }
+
     public function createdRecipes(): HasMany
     {
         return $this->hasMany(Recipe::class, 'created_by');

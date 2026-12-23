@@ -12,12 +12,17 @@ class AuthController extends Controller
 {
     public function login(Request $request): JsonResponse
     {
+        $request->merge([
+            'email' => mb_strtolower(trim((string) $request->input('email')), 'UTF-8'),
+        ]);
+
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
 
-        $user = User::query()->where('email', $credentials['email'])->first();
+        $email = mb_strtolower(trim($credentials['email']), 'UTF-8');
+        $user = User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
 
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             throw ValidationException::withMessages([
@@ -25,7 +30,7 @@ class AuthController extends Controller
             ]);
         }
 
-        if (! in_array($user->role, ['admin', 'editor'], true)) {
+        if (! $user->canManageContent()) {
             return response()->json(['message' => 'غير مصرح بالدخول.'], 403);
         }
 
@@ -44,7 +49,11 @@ class AuthController extends Controller
 
     public function logout(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()->delete();
+        $token = $request->user()->currentAccessToken();
+
+        if ($token instanceof \Laravel\Sanctum\PersonalAccessToken) {
+            $token->delete();
+        }
 
         return response()->json(['message' => 'تم تسجيل الخروج.']);
     }
