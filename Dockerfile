@@ -31,5 +31,5 @@ RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cac
 EXPOSE 80
 
 CMD php artisan storage:link || true && \
-    php artisan migrate --force && \
+    php artisan migrate --force --seed && \
     apache2-foreground
