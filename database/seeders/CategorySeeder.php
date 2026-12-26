@@ -41,6 +41,12 @@ class CategorySeeder extends Seeder
                 'description' => 'حلويات ومعجنات حلوة.',
             ],
             [
+                'name' => 'المعجنات',
+                'slug' => 'pastries',
+                'icon' => '🥐',
+                'description' => 'معجنات وفطائر بأنواعها.',
+            ],
+            [
                 'name' => 'المشروبات',
                 'slug' => 'drinks',
                 'icon' => '🥤',
